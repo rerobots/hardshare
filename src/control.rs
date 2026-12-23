@@ -358,6 +358,15 @@ impl CurrentInstance {
                 Ok(o) => o,
                 Err(err) => return Err(format!("{err}")),
             };
+            if let Some(nets) = r[0]["NetworkSettings"]["Networks"].as_object() {
+                for (_, net) in nets.iter() {
+                    if let Some(addr) = net["IPAddress"].as_str() {
+                        if !addr.is_empty() {
+                            return Ok(addr.into());
+                        }
+                    }
+                }
+            }
             match r[0]["NetworkSettings"]["IPAddress"].as_str() {
                 Some(addr) => {
                     if !addr.is_empty() {
